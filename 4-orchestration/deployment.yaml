@@ -6,6 +6,9 @@ metadata:
     app: myapp
 spec:
   replicas: 3
+  minReadySeconds: 10
+  progressDeadlineSeconds: 300
+  revisionHistoryLimit: 5
   strategy:
     type: RollingUpdate
     rollingUpdate:

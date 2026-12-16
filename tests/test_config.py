@@ -61,6 +61,22 @@ class ConfigTests(unittest.TestCase):
         self.change("4-orchestration/deployment.yaml", lambda d: d["spec"]["selector"]["matchLabels"].update(app="wrong"))
         self.assertIn("Deployment selector does not match pod labels", validate(self.root))
 
+    def test_invalid_rollout_settings(self):
+        cases = [
+            ("minReadySeconds", -1),
+            ("minReadySeconds", True),
+            ("progressDeadlineSeconds", 0),
+            ("revisionHistoryLimit", -1),
+        ]
+        for field, value in cases:
+            with self.subTest(field=field, value=value):
+                self.change("4-orchestration/deployment.yaml", lambda d: d["spec"].update({field: value}))
+                self.assertTrue(any(f"Deployment {field} must be an integer" in error for error in validate(self.root)))
+
+    def test_rollout_deadline_exceeds_readiness_window(self):
+        self.change("4-orchestration/deployment.yaml", lambda d: d["spec"].update(minReadySeconds=300, progressDeadlineSeconds=300))
+        self.assertIn("Deployment progressDeadlineSeconds must exceed minReadySeconds", validate(self.root))
+
     def test_invalid_numeric_ports(self):
         # Keep references consistent: relational equality alone must not pass
         # invalid ports, including Python's True == 1 and 8080.0 == 8080.

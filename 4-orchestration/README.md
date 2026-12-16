@@ -3,6 +3,11 @@
 The application must serve HTTP `/healthz` on port 8080. Replace the placeholder
 image in `deployment.yaml` before deploying to your own test cluster.
 
+The Deployment waits for each pod to stay ready for 10 seconds before counting
+it as available, fails a stalled rollout after 300 seconds, and retains five
+old ReplicaSets for rollback inspection. Tune these values to the application's
+startup and rollout behavior.
+
 The startup probe allows approximately 150 seconds (30 attempts, five seconds
 apart) for initialization. Kubernetes delays readiness and liveness probes until
 startup succeeds, avoiding premature liveness restarts during initialization.

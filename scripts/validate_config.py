@@ -22,6 +22,14 @@ def validate(root):
         for name, selector in [("Deployment", d["selector"]["matchLabels"]), ("Service", s["spec"]["selector"]), ("PDB", pdb["selector"]["matchLabels"])]:
             if not selector or any(labels.get(k) != v for k, v in selector.items()):
                 errors.append(f"{name} selector does not match pod labels")
+        for field, minimum in [("minReadySeconds", 0), ("progressDeadlineSeconds", 1), ("revisionHistoryLimit", 0)]:
+            value = d.get(field)
+            if type(value) is not int or value < minimum:
+                errors.append(f"Deployment {field} must be an integer >= {minimum}")
+        if (type(d.get("minReadySeconds")) is int and
+                type(d.get("progressDeadlineSeconds")) is int and
+                d["progressDeadlineSeconds"] <= d["minReadySeconds"]):
+            errors.append("Deployment progressDeadlineSeconds must exceed minReadySeconds")
         for container in d["template"]["spec"]["containers"]:
             for port in container.get("ports", []):
                 check_port(port["containerPort"], "containerPort")
