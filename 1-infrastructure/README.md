@@ -20,3 +20,7 @@ example does not create those paid resources by default.
 
 Run tests with: python -m unittest discover -s tests -v
 The existing GitHub Actions job discovers these tests automatically.
+
+Terraform configuration is also checked in CI without creating cloud
+resources. Locally, run `terraform fmt -check -recursive`, then
+`terraform init -backend=false` and `terraform validate` from this directory.

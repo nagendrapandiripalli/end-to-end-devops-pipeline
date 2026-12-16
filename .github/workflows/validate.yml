@@ -3,6 +3,24 @@ on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.15.8
+      - name: Check Terraform formatting
+        run: terraform fmt -check -recursive
+        working-directory: 1-infrastructure
+      - name: Initialize without a backend
+        run: terraform init -backend=false -input=false -lockfile=readonly
+        working-directory: 1-infrastructure
+      - name: Validate Terraform configuration
+        run: terraform validate
+        working-directory: 1-infrastructure
+
   config:
     strategy:
       fail-fast: false
