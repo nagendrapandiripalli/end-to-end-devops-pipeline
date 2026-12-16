@@ -2,6 +2,54 @@ rule_files:
   - alert_rules.yml
 evaluation_interval: 1m
 tests:
+  - name: HighCPUUsage waits five minutes and clears after recovery
+    interval: 1m
+    input_series:
+      - series: 'node_cpu_seconds_total{instance="node1",job="node_exporter",cpu="0",mode="idle"}'
+        values: '0 8 16 24 32 40 48 108'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: HighCPUUsage
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: HighCPUUsage
+        exp_alerts:
+          - exp_labels:
+              instance: node1
+              severity: warning
+            exp_annotations:
+              summary: "High CPU usage on node1"
+              description: "CPU usage is above 85% for more than 5 minutes."
+      - eval_time: 7m
+        alertname: HighCPUUsage
+        exp_alerts: []
+
+  - name: DiskSpaceLow waits ten minutes and clears after recovery
+    interval: 1m
+    input_series:
+      - series: 'node_filesystem_avail_bytes{instance="node1",mountpoint="/",fstype="ext4"}'
+        values: '20 14 14 14 14 14 14 14 14 14 14 14 20'
+      - series: 'node_filesystem_size_bytes{instance="node1",mountpoint="/",fstype="ext4"}'
+        values: '100+0x12'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: DiskSpaceLow
+        exp_alerts: []
+      - eval_time: 11m
+        alertname: DiskSpaceLow
+        exp_alerts:
+          - exp_labels:
+              instance: node1
+              mountpoint: /
+              fstype: ext4
+              severity: critical
+            exp_annotations:
+              summary: "Low disk space on node1"
+              description: "Disk space is below 15% on the root filesystem. Investigate before it fills up."
+      - eval_time: 12m
+        alertname: DiskSpaceLow
+        exp_alerts: []
+
   - name: ServiceDown waits two minutes and resolves after recovery
     interval: 1m
     input_series:

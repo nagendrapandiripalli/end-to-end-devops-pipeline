@@ -1,0 +1,23 @@
+# Prometheus alert rules
+
+`alert_rules.yml` defines CPU, memory, disk-space, and target-availability
+alerts. The adjacent `alert_rules_test.yml` uses synthetic time series to check
+thresholds, pending periods, alert labels and annotations, and recovery behavior.
+These tests do not require a Prometheus server or cloud resources.
+
+Run the same rule tests used by CI from the repository root with Docker:
+
+```sh
+docker run --rm --entrypoint /bin/promtool \
+  -v "$PWD/5-monitoring/prometheus:/etc/prometheus:ro" \
+  -w /etc/prometheus \
+  prom/prometheus:v3.2.1 test rules alert_rules_test.yml
+```
+
+Validate the scrape and alert-manager configuration with:
+
+```sh
+docker run --rm --entrypoint /bin/promtool \
+  -v "$PWD/5-monitoring/prometheus:/etc/prometheus:ro" \
+  prom/prometheus:v3.2.1 check config /etc/prometheus/prometheus.yml
+```
