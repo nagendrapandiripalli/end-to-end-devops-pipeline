@@ -12,8 +12,11 @@ invalid IPv4 prefixes and subnet counts exceeding the available zone entries.
 
 No cloud connection or deployment is performed. Zone existence and region
 membership are not checked. Terraform validation and an authenticated plan are
-still needed. This example provides public routing but no NAT gateway or
-explicit private route table; it does not provide private subnet internet egress.
+still needed. Public subnets use an internet gateway route table. Private subnets
+are explicitly associated with a separate route table that has no internet route,
+so they have no internet egress. Add a NAT gateway or VPC endpoints only when a
+workload requires outbound access; NAT gateways add ongoing AWS charges. This
+example does not create those paid resources by default.
 
 Run tests with: python -m unittest discover -s tests -v
 The existing GitHub Actions job discovers these tests automatically.
