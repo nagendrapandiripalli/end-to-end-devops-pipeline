@@ -1,8 +1,11 @@
 # Jenkins operations
 
-The sample pipeline requires a Maven application with a Dockerfile, registry
-credentials configured on the agent, and an authorized Kubernetes context.
-Replace the example repository and registry before running it.
+The sample pipeline requires a Maven application with a Dockerfile, a Jenkins
+username/password credential with ID `docker-registry-credentials`, and an
+authorized Kubernetes context. Set the registry host and replace the example
+repository before running it. The credential is passed to `docker login` on
+stdin and the pipeline logs out when the build/push shell exits. For Amazon ECR,
+replace the generic registry login with the AWS ECR authentication flow.
 
 Deployment waits up to 300 seconds for the Kubernetes rollout. An image update
 alone does not prove a deployment is healthy. A failed or timed-out rollout

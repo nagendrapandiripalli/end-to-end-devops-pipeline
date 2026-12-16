@@ -39,10 +39,20 @@ pipeline {
 
         stage('Docker Build & Push') {
             steps {
-                sh """
-                    docker build -t ${REGISTRY}/${DOCKER_IMAGE}:${DOCKER_TAG} .
-                    docker push ${REGISTRY}/${DOCKER_IMAGE}:${DOCKER_TAG}
-                """
+                withCredentials([usernamePassword(
+                    credentialsId: 'docker-registry-credentials',
+                    usernameVariable: 'REGISTRY_USERNAME',
+                    passwordVariable: 'REGISTRY_PASSWORD'
+                )]) {
+                    sh '''
+                        set +x
+                        trap 'docker logout "$REGISTRY" >/dev/null 2>&1 || true' 0
+                        printf '%s' "$REGISTRY_PASSWORD" | docker login "$REGISTRY" \
+                            --username "$REGISTRY_USERNAME" --password-stdin
+                        docker build -t "$REGISTRY/$DOCKER_IMAGE:$DOCKER_TAG" .
+                        docker push "$REGISTRY/$DOCKER_IMAGE:$DOCKER_TAG"
+                    '''
+                }
             }
         }
 
