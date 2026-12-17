@@ -16,7 +16,9 @@ still needed. Public subnets use an internet gateway route table. Private subnet
 are explicitly associated with a separate route table that has no internet route,
 so they have no internet egress. Add a NAT gateway or VPC endpoints only when a
 workload requires outbound access; NAT gateways add ongoing AWS charges. This
-example does not create those paid resources by default.
+example includes a gateway endpoint for private S3 access, which does not incur
+the hourly endpoint charges associated with interface endpoints. The S3 endpoint
+does not provide general internet access. NAT gateways are not created by default.
 
 Run tests with: python -m unittest discover -s tests -v
 The existing GitHub Actions job discovers these tests automatically.
