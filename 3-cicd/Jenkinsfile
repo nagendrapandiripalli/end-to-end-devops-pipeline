@@ -8,7 +8,6 @@ pipeline {
 
     environment {
         DOCKER_IMAGE = "myapp"
-        DOCKER_TAG = "${env.BUILD_NUMBER}"
         REGISTRY = "your-docker-registry.com"
     }
 
@@ -17,6 +16,10 @@ pipeline {
         stage('Checkout') {
             steps {
                 git branch: 'main', url: 'https://github.com/nagendrapandiripalli/sample-app.git'
+                script {
+                    def commit = sh(script: 'git rev-parse --short=12 HEAD', returnStdout: true).trim()
+                    env.DOCKER_TAG = "${env.BUILD_NUMBER}-${commit}"
+                }
             }
         }
 

@@ -6,6 +6,8 @@ authorized Kubernetes context. Set the registry host and replace the example
 repository before running it. The credential is passed to `docker login` on
 stdin and the pipeline logs out when the build/push shell exits. For Amazon ECR,
 replace the generic registry login with the AWS ECR authentication flow.
+The pushed image tag combines the Jenkins build number with the checked-out
+12-character Git revision so a deployed image can be traced to its source.
 
 Deployment waits up to 300 seconds for the Kubernetes rollout. An image update
 alone does not prove a deployment is healthy. A failed or timed-out rollout
