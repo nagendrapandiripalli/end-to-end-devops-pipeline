@@ -1,5 +1,5 @@
 ---
 - name: Restart application service
-  service:
+  ansible.builtin.service:
     name: "{{ app_service_name }}"
     state: restarted

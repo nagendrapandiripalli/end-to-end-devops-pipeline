@@ -31,7 +31,8 @@ Vault or an approved secret store; do not commit them in inventory examples.
 
 This role configures an existing application service; it does not install the
 application binary or create a service unit. Provision those before using it.
-Package installation currently targets Debian-family hosts.
+Package installation uses the host's configured package manager. The apt cache
+refresh runs only on Debian-family hosts and is reused for up to one hour.
 
 ## Automated syntax validation
 
