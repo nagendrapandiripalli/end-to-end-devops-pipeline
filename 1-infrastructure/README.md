@@ -28,3 +28,6 @@ resources. Locally, run `terraform fmt -check -recursive`, then
 `terraform init -backend=false` and `terraform validate` from this directory.
 The AWS provider applies `Project`, `Environment`, and `ManagedBy` default tags;
 override `project_name` and `environment` when creating a local variable file.
+Terraform rejects empty tags, invalid IPv4 CIDRs, subnet lists longer than the
+availability-zone list, and duplicate or blank zone names. The offline network
+preflight additionally checks subnet overlap and containment within the VPC.
