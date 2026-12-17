@@ -8,6 +8,10 @@ it as available, fails a stalled rollout after 300 seconds, and retains five
 old ReplicaSets for rollback inspection. Tune these values to the application's
 startup and rollout behavior.
 
+Pods use a hostname topology spread constraint with `ScheduleAnyway`. Kubernetes
+tries to distribute replicas across nodes while allowing a rollout to proceed
+when the cluster has too few eligible nodes to meet the ideal spread.
+
 The startup probe allows approximately 150 seconds (30 attempts, five seconds
 apart) for initialization. Kubernetes delays readiness and liveness probes until
 startup succeeds, avoiding premature liveness restarts during initialization.

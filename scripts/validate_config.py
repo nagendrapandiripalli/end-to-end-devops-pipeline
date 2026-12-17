@@ -30,7 +30,21 @@ def validate(root):
                 type(d.get("progressDeadlineSeconds")) is int and
                 d["progressDeadlineSeconds"] <= d["minReadySeconds"]):
             errors.append("Deployment progressDeadlineSeconds must exceed minReadySeconds")
-        for container in d["template"]["spec"]["containers"]:
+        pod_spec = d["template"]["spec"]
+        spread_constraints = pod_spec.get("topologySpreadConstraints", [])
+        if not spread_constraints:
+            errors.append("Deployment must define pod topology spread constraints")
+        for constraint in spread_constraints:
+            if type(constraint.get("maxSkew")) is not int or constraint["maxSkew"] < 1:
+                errors.append("Topology spread maxSkew must be a positive integer")
+            if not isinstance(constraint.get("topologyKey"), str) or not constraint["topologyKey"].strip():
+                errors.append("Topology spread topologyKey must be non-empty")
+            if constraint.get("whenUnsatisfiable") not in {"DoNotSchedule", "ScheduleAnyway"}:
+                errors.append("Topology spread whenUnsatisfiable is invalid")
+            selector = constraint.get("labelSelector", {}).get("matchLabels", {})
+            if not selector or any(labels.get(k) != v for k, v in selector.items()):
+                errors.append("Topology spread selector does not match pod labels")
+        for container in pod_spec["containers"]:
             for port in container.get("ports", []):
                 check_port(port["containerPort"], "containerPort")
             container_ports = [p["containerPort"] for p in container.get("ports", [])]

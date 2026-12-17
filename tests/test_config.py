@@ -77,6 +77,14 @@ class ConfigTests(unittest.TestCase):
         self.change("4-orchestration/deployment.yaml", lambda d: d["spec"].update(minReadySeconds=300, progressDeadlineSeconds=300))
         self.assertIn("Deployment progressDeadlineSeconds must exceed minReadySeconds", validate(self.root))
 
+    def test_bad_topology_spread_selector(self):
+        self.change("4-orchestration/deployment.yaml", lambda d: d["spec"]["template"]["spec"]["topologySpreadConstraints"][0]["labelSelector"]["matchLabels"].update(app="wrong"))
+        self.assertIn("Topology spread selector does not match pod labels", validate(self.root))
+
+    def test_invalid_topology_spread_skew(self):
+        self.change("4-orchestration/deployment.yaml", lambda d: d["spec"]["template"]["spec"]["topologySpreadConstraints"][0].update(maxSkew=0))
+        self.assertIn("Topology spread maxSkew must be a positive integer", validate(self.root))
+
     def test_invalid_numeric_ports(self):
         # Keep references consistent: relational equality alone must not pass
         # invalid ports, including Python's True == 1 and 8080.0 == 8080.
