@@ -3,6 +3,10 @@
 The application must serve HTTP `/healthz` on port 8080. Replace the placeholder
 image in `deployment.yaml` before deploying to your own test cluster.
 
+The Ingress serves `myapp.example.com` using the pre-created `myapp-tls` Secret.
+Create that Secret through cert-manager or a trusted certificate process in the
+same namespace before applying the Ingress. Keep private keys out of this repo.
+
 The Deployment waits for each pod to stay ready for 10 seconds before counting
 it as available, fails a stalled rollout after 300 seconds, and retains five
 old ReplicaSets for rollback inspection. Tune these values to the application's

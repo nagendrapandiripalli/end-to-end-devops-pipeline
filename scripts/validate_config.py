@@ -63,7 +63,20 @@ def validate(root):
             check_port(port["targetPort"], "Service targetPort")
             if port["targetPort"] not in ports:
                 errors.append("Service targetPort is not an exposed container port")
-        for rule in ingress["spec"]["rules"]:
+        ingress_rules = ingress["spec"]["rules"]
+        ingress_hosts = {rule.get("host") for rule in ingress_rules if rule.get("host")}
+        tls_entries = ingress["spec"].get("tls", [])
+        if not tls_entries:
+            errors.append("Ingress must configure TLS for its application host")
+        tls_hosts = set()
+        for tls in tls_entries:
+            secret_name = tls.get("secretName")
+            if not isinstance(secret_name, str) or not secret_name.strip():
+                errors.append("Ingress TLS secretName must be non-empty")
+            tls_hosts.update(host for host in tls.get("hosts", []) if isinstance(host, str))
+        if ingress_hosts and not ingress_hosts.issubset(tls_hosts):
+            errors.append("Ingress TLS hosts must include every rule host")
+        for rule in ingress_rules:
             for path in rule["http"]["paths"]:
                 backend = path["backend"]["service"]
                 check_port(backend["port"]["number"], "Ingress backend port")

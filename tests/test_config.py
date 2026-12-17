@@ -49,6 +49,14 @@ class ConfigTests(unittest.TestCase):
         self.change("4-orchestration/ingress.yaml", lambda d: d["spec"]["rules"][0]["http"]["paths"][0]["backend"]["service"].update(name="wrong"))
         self.assertIn("Ingress backend does not match Service", validate(self.root))
 
+    def test_ingress_requires_matching_tls_secret(self):
+        self.change("4-orchestration/ingress.yaml", lambda d: d["spec"]["tls"][0].update(secretName=""))
+        self.assertIn("Ingress TLS secretName must be non-empty", validate(self.root))
+
+    def test_ingress_tls_host_matches_rule(self):
+        self.change("4-orchestration/ingress.yaml", lambda d: d["spec"]["tls"][0].update(hosts=["other.example.com"]))
+        self.assertIn("Ingress TLS hosts must include every rule host", validate(self.root))
+
     def test_boolean_budget(self):
         self.change("4-orchestration/pdb.yaml", lambda d: d["spec"].update(minAvailable=True))
         self.assertIn("PDB must leave room for a voluntary disruption", validate(self.root))
