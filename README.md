@@ -1,6 +1,6 @@
 # End-to-End DevOps Pipeline
 
-A reference architecture showing how Terraform, Ansible, Jenkins, Kubernetes, and Prometheus/Grafana work together as a complete DevOps pipeline — from infrastructure provisioning to deployment automation to monitoring.
+A reference architecture showing Terraform, Ansible, Jenkins, Kubernetes, and Prometheus/Grafana across infrastructure provisioning, delivery automation, deployment, and monitoring.
 
 ## What this demonstrates
 
@@ -14,21 +14,23 @@ This repo ties together the individual components from my other repositories int
 
 ## Pipeline Flow
 
-    ┌──────────────┐     ┌──────────────┐     ┌──────────────┐     ┌──────────────┐     ┌──────────────┐
-    │  Terraform   │ --> │   Ansible    │ --> │   Jenkins    │ --> │  Kubernetes  │ --> │  Prometheus  │
-    │  (Provision  │     │  (Configure  │     │  (Build/Test │     │  (Deploy/    │     │  /Grafana    │
-    │   AWS infra) │     │   & deploy)  │     │   /Package)  │     │   Scale)     │     │  (Monitor)   │
-    └──────────────┘     └──────────────┘     └──────────────┘     └──────────────┘     └──────────────┘
+```mermaid
+flowchart LR
+    TF[Terraform<br/>Provision AWS network] --> AN[Ansible<br/>Configure hosts]
+    AN --> CI[Jenkins<br/>Build, test, package]
+    CI --> K8S[Kubernetes<br/>Deploy and scale]
+    K8S --> OBS[Prometheus and Grafana<br/>Monitor and alert]
+```
 
 ## Structure
 
     end-to-end-devops-pipeline/
-    ├── 1-infrastructure/     # Terraform: provisions VPC, subnets, networking
-    ├── 2-configuration/      # Ansible: configures servers, installs dependencies
-    ├── 3-cicd/                # Jenkinsfile: build, test, package, deploy
-    ├── 4-orchestration/       # Kubernetes manifests: deployment, service, ingress
-    ├── 5-monitoring/          # Prometheus + Grafana: metrics, alerts, dashboards
-    └── README.md
+    |-- 1-infrastructure/     # Terraform: VPC, subnets, networking
+    |-- 2-configuration/      # Ansible: server configuration and deployment
+    |-- 3-cicd/               # Jenkins: build, test, package, deploy
+    |-- 4-orchestration/      # Kubernetes: deployment, service, ingress
+    |-- 5-monitoring/         # Prometheus and Grafana: metrics, alerts, dashboards
+    `-- README.md
 
 ## How it fits together
 
