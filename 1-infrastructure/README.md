@@ -26,3 +26,5 @@ The existing GitHub Actions job discovers these tests automatically.
 Terraform configuration is also checked in CI without creating cloud
 resources. Locally, run `terraform fmt -check -recursive`, then
 `terraform init -backend=false` and `terraform validate` from this directory.
+The AWS provider applies `Project`, `Environment`, and `ManagedBy` default tags;
+override `project_name` and `environment` when creating a local variable file.

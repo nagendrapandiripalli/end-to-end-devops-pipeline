@@ -4,6 +4,18 @@ variable "aws_region" {
   default     = "us-east-1"
 }
 
+variable "project_name" {
+  description = "Project tag applied to all supported AWS resources"
+  type        = string
+  default     = "devops-pipeline"
+}
+
+variable "environment" {
+  description = "Environment tag applied to all supported AWS resources"
+  type        = string
+  default     = "demo"
+}
+
 variable "vpc_cidr" {
   description = "CIDR block for the VPC"
   type        = string
