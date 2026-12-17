@@ -18,6 +18,7 @@ def validate(root):
         s = load("4-orchestration/service.yaml")
         ingress = load("4-orchestration/ingress.yaml")
         pdb = load("4-orchestration/pdb.yaml")["spec"]
+        hpa = load("4-orchestration/hpa.yaml")["spec"]
         labels = d["template"]["metadata"]["labels"]
         for name, selector in [("Deployment", d["selector"]["matchLabels"]), ("Service", s["spec"]["selector"]), ("PDB", pdb["selector"]["matchLabels"])]:
             if not selector or any(labels.get(k) != v for k, v in selector.items()):
@@ -84,6 +85,18 @@ def validate(root):
                     errors.append("Ingress backend does not match Service")
         if type(d["replicas"]) is not int or type(pdb["minAvailable"]) is not int or not 0 < pdb["minAvailable"] < d["replicas"]:
             errors.append("PDB must leave room for a voluntary disruption")
+        scale_target = hpa["scaleTargetRef"]
+        if scale_target.get("apiVersion") != "apps/v1" or scale_target.get("kind") != "Deployment" or scale_target.get("name") != "myapp-deployment":
+            errors.append("HPA must target the sample Deployment")
+        minimum, maximum = hpa.get("minReplicas"), hpa.get("maxReplicas")
+        if type(minimum) is not int or minimum < 1 or type(maximum) is not int or maximum < minimum:
+            errors.append("HPA replica bounds must be positive integers with maxReplicas >= minReplicas")
+        cpu_targets = [metric.get("resource", {}).get("target", {}) for metric in hpa.get("metrics", []) if metric.get("type") == "Resource" and metric.get("resource", {}).get("name") == "cpu"]
+        requests = [container.get("resources", {}).get("requests", {}) for container in pod_spec["containers"]]
+        if not cpu_targets or not any("cpu" in request for request in requests):
+            errors.append("CPU HPA requires a CPU utilization target and container CPU requests")
+        elif any(target.get("type") != "Utilization" or type(target.get("averageUtilization")) is not int or not 1 <= target["averageUtilization"] <= 100 for target in cpu_targets):
+            errors.append("HPA CPU averageUtilization must be an integer from 1 to 100")
         config_path = root / "5-monitoring/prometheus/prometheus.yml"
         config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
         for pattern in config.get("rule_files", []):

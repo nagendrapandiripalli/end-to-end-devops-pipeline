@@ -57,6 +57,20 @@ class ConfigTests(unittest.TestCase):
         self.change("4-orchestration/ingress.yaml", lambda d: d["spec"]["tls"][0].update(hosts=["other.example.com"]))
         self.assertIn("Ingress TLS hosts must include every rule host", validate(self.root))
 
+    def test_hpa_targets_sample_deployment(self):
+        self.change("4-orchestration/hpa.yaml", lambda d: d["spec"]["scaleTargetRef"].update(name="other"))
+        self.assertIn("HPA must target the sample Deployment", validate(self.root))
+
+    def test_hpa_replica_bounds(self):
+        self.change("4-orchestration/hpa.yaml", lambda d: d["spec"].update(minReplicas=11, maxReplicas=10))
+        self.assertIn("HPA replica bounds must be positive integers with maxReplicas >= minReplicas", validate(self.root))
+
+    def test_hpa_requires_cpu_requests(self):
+        def remove_request(d):
+            d["spec"]["template"]["spec"]["containers"][0]["resources"]["requests"].pop("cpu")
+        self.change("4-orchestration/deployment.yaml", remove_request)
+        self.assertIn("CPU HPA requires a CPU utilization target and container CPU requests", validate(self.root))
+
     def test_boolean_budget(self):
         self.change("4-orchestration/pdb.yaml", lambda d: d["spec"].update(minAvailable=True))
         self.assertIn("PDB must leave room for a voluntary disruption", validate(self.root))
