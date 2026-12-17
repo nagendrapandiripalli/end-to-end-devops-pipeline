@@ -10,13 +10,16 @@ The pushed image tag combines the Jenkins build number with the checked-out
 12-character Git revision so a deployed image can be traced to its source.
 
 Deployment waits up to 300 seconds for the Kubernetes rollout. An image update
-alone does not prove a deployment is healthy. A failed or timed-out rollout
-returns a nonzero exit code and fails the Jenkins stage. Automatic rollback is
-not enabled: inspect pod events and logs before selecting a known-good image.
+alone does not prove a deployment is healthy. On a failed or timed-out rollout,
+the pipeline requests a rollback and waits up to 300 seconds for the previous
+revision to become healthy. The Jenkins stage still fails after rollback so the
+failure remains visible. If rollback does not complete, inspect pod events and
+logs and restore a known-good image manually.
 
 Validate in a test environment with a healthy image and then a deliberately
 invalid image. The healthy rollout should succeed; the invalid image should
-fail the stage within the timeout. This requires Jenkins and a test cluster.
+trigger rollback and fail the stage after the previous revision is restored.
+This requires Jenkins and a test cluster.
 
 ## Execution controls
 

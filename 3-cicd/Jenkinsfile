@@ -61,11 +61,23 @@ pipeline {
 
         stage('Deploy') {
             steps {
-                sh """
-                    kubectl set image deployment/myapp-deployment \
-                    myapp=${REGISTRY}/${DOCKER_IMAGE}:${DOCKER_TAG}
-                    kubectl rollout status deployment/myapp-deployment --timeout=300s
-                """
+                script {
+                    sh "kubectl set image deployment/myapp-deployment myapp=${REGISTRY}/${DOCKER_IMAGE}:${DOCKER_TAG}"
+                    def rolloutStatus = sh(
+                        script: 'kubectl rollout status deployment/myapp-deployment --timeout=300s',
+                        returnStatus: true
+                    )
+                    if (rolloutStatus != 0) {
+                        def rollbackStatus = sh(
+                            script: 'kubectl rollout undo deployment/myapp-deployment && kubectl rollout status deployment/myapp-deployment --timeout=300s',
+                            returnStatus: true
+                        )
+                        if (rollbackStatus != 0) {
+                            error('Deployment rollout failed and automatic rollback did not complete.')
+                        }
+                        error('Deployment rollout failed; the previous revision was restored.')
+                    }
+                }
             }
         }
     }
