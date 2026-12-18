@@ -50,6 +50,22 @@ tests:
         alertname: DiskSpaceLow
         exp_alerts: []
 
+  - name: DiskSpaceLow ignores virtual filesystems
+    interval: 1m
+    input_series:
+      - series: 'node_filesystem_avail_bytes{instance="node1",mountpoint="/",fstype="overlay"}'
+        values: '1+0x12'
+      - series: 'node_filesystem_size_bytes{instance="node1",mountpoint="/",fstype="overlay"}'
+        values: '100+0x12'
+      - series: 'node_filesystem_avail_bytes{instance="node1",mountpoint="/",fstype="tmpfs"}'
+        values: '1+0x12'
+      - series: 'node_filesystem_size_bytes{instance="node1",mountpoint="/",fstype="tmpfs"}'
+        values: '100+0x12'
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: DiskSpaceLow
+        exp_alerts: []
+
   - name: ServiceDown waits two minutes and resolves after recovery
     interval: 1m
     input_series:
