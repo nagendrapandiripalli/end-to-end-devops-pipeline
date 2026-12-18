@@ -65,6 +65,10 @@ class ConfigTests(unittest.TestCase):
         self.change("4-orchestration/hpa.yaml", lambda d: d["spec"].update(minReplicas=11, maxReplicas=10))
         self.assertIn("HPA replica bounds must be positive integers with maxReplicas >= minReplicas", validate(self.root))
 
+    def test_hpa_minimum_preserves_pdb_disruption_room(self):
+        self.change("4-orchestration/hpa.yaml", lambda d: d["spec"].update(minReplicas=2))
+        self.assertIn("HPA minReplicas must exceed PDB minAvailable", validate(self.root))
+
     def test_hpa_requires_cpu_requests(self):
         def remove_request(d):
             d["spec"]["template"]["spec"]["containers"][0]["resources"]["requests"].pop("cpu")

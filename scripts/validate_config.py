@@ -96,6 +96,8 @@ def validate(root):
         minimum, maximum = hpa.get("minReplicas"), hpa.get("maxReplicas")
         if type(minimum) is not int or minimum < 1 or type(maximum) is not int or maximum < minimum:
             errors.append("HPA replica bounds must be positive integers with maxReplicas >= minReplicas")
+        elif type(pdb.get("minAvailable")) is int and minimum <= pdb["minAvailable"]:
+            errors.append("HPA minReplicas must exceed PDB minAvailable")
         cpu_targets = [metric.get("resource", {}).get("target", {}) for metric in hpa.get("metrics", []) if metric.get("type") == "Resource" and metric.get("resource", {}).get("name") == "cpu"]
         requests = [container.get("resources", {}).get("requests", {}) for container in pod_spec["containers"]]
         if not cpu_targets or not any("cpu" in request for request in requests):
