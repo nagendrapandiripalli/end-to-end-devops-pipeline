@@ -18,6 +18,10 @@ Pods use a hostname topology spread constraint with `ScheduleAnyway`. Kubernetes
 tries to distribute replicas across nodes while allowing a rollout to proceed
 when the cluster has too few eligible nodes to meet the ideal spread.
 
+The pod uses the `RuntimeDefault` seccomp profile. The container cannot elevate
+privileges and drops all Linux capabilities; use an image that does not require
+additional capabilities before deploying this baseline.
+
 `hpa.yaml` scales the Deployment from three to ten replicas at a 70% average
 CPU utilization target. It requires the Kubernetes metrics server and container
 CPU requests. Scale-down waits five minutes to reduce churn; tune the bounds and

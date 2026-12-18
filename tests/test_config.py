@@ -91,6 +91,14 @@ class ConfigTests(unittest.TestCase):
         self.change("4-orchestration/deployment.yaml", lambda d: d["spec"]["template"]["spec"]["containers"][0].update(image="registry.example.com/myapp:latest"))
         self.assertIn("Container image must use an explicit non-latest tag", validate(self.root))
 
+    def test_container_disables_privilege_escalation(self):
+        self.change("4-orchestration/deployment.yaml", lambda d: d["spec"]["template"]["spec"]["containers"][0]["securityContext"].update(allowPrivilegeEscalation=True))
+        self.assertIn("Container must disable privilege escalation", validate(self.root))
+
+    def test_container_drops_linux_capabilities(self):
+        self.change("4-orchestration/deployment.yaml", lambda d: d["spec"]["template"]["spec"]["containers"][0]["securityContext"]["capabilities"].update(drop=[]))
+        self.assertIn("Container must drop all Linux capabilities", validate(self.root))
+
     def test_invalid_rollout_settings(self):
         cases = [
             ("minReadySeconds", -1),

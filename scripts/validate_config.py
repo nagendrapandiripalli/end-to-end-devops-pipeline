@@ -32,6 +32,9 @@ def validate(root):
                 d["progressDeadlineSeconds"] <= d["minReadySeconds"]):
             errors.append("Deployment progressDeadlineSeconds must exceed minReadySeconds")
         pod_spec = d["template"]["spec"]
+        seccomp = pod_spec.get("securityContext", {}).get("seccompProfile", {}).get("type")
+        if seccomp != "RuntimeDefault":
+            errors.append("Pod seccomp profile must use RuntimeDefault")
         spread_constraints = pod_spec.get("topologySpreadConstraints", [])
         if not spread_constraints:
             errors.append("Deployment must define pod topology spread constraints")
@@ -46,6 +49,11 @@ def validate(root):
             if not selector or any(labels.get(k) != v for k, v in selector.items()):
                 errors.append("Topology spread selector does not match pod labels")
         for container in pod_spec["containers"]:
+            security = container.get("securityContext", {})
+            if security.get("allowPrivilegeEscalation") is not False:
+                errors.append("Container must disable privilege escalation")
+            if "ALL" not in security.get("capabilities", {}).get("drop", []):
+                errors.append("Container must drop all Linux capabilities")
             image = container.get("image")
             image_name = image.rsplit("/", 1)[-1] if isinstance(image, str) else ""
             image_tag = image_name.rsplit(":", 1)[-1] if ":" in image_name else ""
