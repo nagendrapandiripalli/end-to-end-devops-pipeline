@@ -46,6 +46,11 @@ def validate(root):
             if not selector or any(labels.get(k) != v for k, v in selector.items()):
                 errors.append("Topology spread selector does not match pod labels")
         for container in pod_spec["containers"]:
+            image = container.get("image")
+            image_name = image.rsplit("/", 1)[-1] if isinstance(image, str) else ""
+            image_tag = image_name.rsplit(":", 1)[-1] if ":" in image_name else ""
+            if not image_tag or image_tag == "latest":
+                errors.append("Container image must use an explicit non-latest tag")
             for port in container.get("ports", []):
                 check_port(port["containerPort"], "containerPort")
             container_ports = [p["containerPort"] for p in container.get("ports", [])]

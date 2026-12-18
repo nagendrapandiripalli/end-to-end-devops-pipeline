@@ -1,7 +1,9 @@
 # Application health checks
 
 The application must serve HTTP `/healthz` on port 8080. Replace the placeholder
-image in `deployment.yaml` before deploying to your own test cluster.
+image in `deployment.yaml` before deploying to your own test cluster. Use an
+explicit release tag instead of `latest`; Jenkins replaces this sample tag with
+the build number and source revision.
 
 The Ingress serves `myapp.example.com` using the pre-created `myapp-tls` Secret.
 Create that Secret through cert-manager or a trusted certificate process in the

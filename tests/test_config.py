@@ -83,6 +83,10 @@ class ConfigTests(unittest.TestCase):
         self.change("4-orchestration/deployment.yaml", lambda d: d["spec"]["selector"]["matchLabels"].update(app="wrong"))
         self.assertIn("Deployment selector does not match pod labels", validate(self.root))
 
+    def test_container_image_must_have_immutable_style_tag(self):
+        self.change("4-orchestration/deployment.yaml", lambda d: d["spec"]["template"]["spec"]["containers"][0].update(image="registry.example.com/myapp:latest"))
+        self.assertIn("Container image must use an explicit non-latest tag", validate(self.root))
+
     def test_invalid_rollout_settings(self):
         cases = [
             ("minReadySeconds", -1),

@@ -31,7 +31,8 @@ spec:
               app: myapp
       containers:
         - name: myapp
-          image: your-docker-registry.com/myapp:latest
+          image: your-docker-registry.com/myapp:1.0.0
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
           resources:
