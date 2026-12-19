@@ -59,6 +59,20 @@ jobs:
         working-directory: 2-configuration
         run: ansible-playbook -i inventory-ci.ini playbook.yml --syntax-check
 
+  kubernetes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Validate Kubernetes manifests against API schemas
+        run: |
+          docker run --rm \
+            -v "$PWD/4-orchestration:/manifests:ro" \
+            ghcr.io/yannh/kubeconform:v0.8.0 \
+            -strict -summary /manifests/*.yaml
+
   prometheus:
     runs-on: ubuntu-latest
     timeout-minutes: 10

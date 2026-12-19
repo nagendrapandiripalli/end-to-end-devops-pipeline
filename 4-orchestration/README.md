@@ -59,6 +59,19 @@ initialization without liveness-triggered restarts, then become ready after
 should restart after the startup budget. These require a running test cluster;
 manifest parsing alone does not verify runtime behavior.
 
+CI also checks the manifests against Kubernetes API schemas with kubeconform.
+Run the same pinned schema validator locally from the repository root:
+
+```sh
+docker run --rm \
+  -v "$PWD/4-orchestration:/manifests:ro" \
+  ghcr.io/yannh/kubeconform:v0.8.0 \
+  -strict -summary /manifests/*.yaml
+```
+
+Schema validation catches unsupported fields and types but cannot check cluster
+admission policies, installed ingress controllers, or runtime dependencies.
+
 ## Voluntary disruption protection
 
 Apply `pdb.yaml` in the same namespace as the Deployment to require two ready
