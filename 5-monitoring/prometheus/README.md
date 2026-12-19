@@ -7,6 +7,11 @@ These tests do not require a Prometheus server or cloud resources.
 The disk alert and Grafana panel ignore zero-sized filesystems and common
 container/temporary filesystem types to reduce false positives.
 
+Scrape targets use service DNS names (`node-exporter` and `myapp-service`) rather
+than Prometheus container loopback. Make those names resolvable on the Prometheus
+network or update the targets to the service names used in your cluster. The app
+target uses the Kubernetes Service port 80, which forwards to container port 8080.
+
 Run the same rule tests used by CI from the repository root with Docker:
 
 ```sh

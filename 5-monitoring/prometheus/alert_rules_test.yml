@@ -69,7 +69,7 @@ tests:
   - name: ServiceDown waits two minutes and resolves after recovery
     interval: 1m
     input_series:
-      - series: 'up{job="application",instance="localhost:8080"}'
+      - series: 'up{job="application",instance="myapp-service:80"}'
         values: '1 0 0 0 1'
     alert_rule_test:
       - eval_time: 0m
@@ -83,10 +83,10 @@ tests:
         exp_alerts:
           - exp_labels:
               job: application
-              instance: localhost:8080
+              instance: myapp-service:80
               severity: critical
             exp_annotations:
-              summary: "Service down on localhost:8080"
+              summary: "Service down on myapp-service:80"
               description: "The target has been unreachable for more than 2 minutes."
       - eval_time: 4m
         alertname: ServiceDown
