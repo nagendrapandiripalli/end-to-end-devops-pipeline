@@ -10,6 +10,7 @@ groups:
         annotations:
           summary: "High CPU usage on {{ $labels.instance }}"
           description: "CPU usage is above 85% for more than 5 minutes."
+          runbook_url: "https://github.com/nagendrapandiripalli/end-to-end-devops-pipeline/blob/main/5-monitoring/prometheus/RUNBOOK.md#highcpuusage"
 
       - alert: HighMemoryUsage
         expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100 > 85
@@ -19,6 +20,7 @@ groups:
         annotations:
           summary: "High memory usage on {{ $labels.instance }}"
           description: "Memory usage is above 85% for more than 5 minutes."
+          runbook_url: "https://github.com/nagendrapandiripalli/end-to-end-devops-pipeline/blob/main/5-monitoring/prometheus/RUNBOOK.md#highmemoryusage"
 
       - alert: DiskSpaceLow
         expr: |
@@ -33,6 +35,7 @@ groups:
         annotations:
           summary: "Low disk space on {{ $labels.instance }}"
           description: "Disk space is below 15% on the root filesystem. Investigate before it fills up."
+          runbook_url: "https://github.com/nagendrapandiripalli/end-to-end-devops-pipeline/blob/main/5-monitoring/prometheus/RUNBOOK.md#diskspacelow"
 
       - alert: ServiceDown
         expr: up == 0
@@ -42,3 +45,24 @@ groups:
         annotations:
           summary: "Service down on {{ $labels.instance }}"
           description: "The target has been unreachable for more than 2 minutes."
+          runbook_url: "https://github.com/nagendrapandiripalli/end-to-end-devops-pipeline/blob/main/5-monitoring/prometheus/RUNBOOK.md#servicedown"
+
+      - alert: ApplicationTargetMissing
+        expr: absent(up{job="application"})
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Application scrape target is missing"
+          description: "Prometheus has no up metric for the application job."
+          runbook_url: "https://github.com/nagendrapandiripalli/end-to-end-devops-pipeline/blob/main/5-monitoring/prometheus/RUNBOOK.md#applicationtargetmissing"
+
+      - alert: NodeExporterTargetMissing
+        expr: absent(up{job="node_exporter"})
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Node exporter scrape target is missing"
+          description: "Prometheus has no up metric for the node_exporter job."
+          runbook_url: "https://github.com/nagendrapandiripalli/end-to-end-devops-pipeline/blob/main/5-monitoring/prometheus/RUNBOOK.md#nodeexportertargetmissing"

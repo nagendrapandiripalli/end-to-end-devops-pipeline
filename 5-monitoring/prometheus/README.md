@@ -4,6 +4,8 @@
 alerts. The adjacent `alert_rules_test.yml` uses synthetic time series to check
 thresholds, pending periods, alert labels and annotations, and recovery behavior.
 These tests do not require a Prometheus server or cloud resources.
+Separate alerts detect when the application or node-exporter scrape target
+disappears entirely, because `up == 0` alone cannot detect a missing time series.
 The disk alert and Grafana panel ignore zero-sized filesystems and common
 container/temporary filesystem types to reduce false positives.
 

@@ -20,6 +20,7 @@ tests:
             exp_annotations:
               summary: "High CPU usage on node1"
               description: "CPU usage is above 85% for more than 5 minutes."
+              runbook_url: "https://github.com/nagendrapandiripalli/end-to-end-devops-pipeline/blob/main/5-monitoring/prometheus/RUNBOOK.md#highcpuusage"
       - eval_time: 7m
         alertname: HighCPUUsage
         exp_alerts: []
@@ -46,6 +47,7 @@ tests:
             exp_annotations:
               summary: "Low disk space on node1"
               description: "Disk space is below 15% on the root filesystem. Investigate before it fills up."
+              runbook_url: "https://github.com/nagendrapandiripalli/end-to-end-devops-pipeline/blob/main/5-monitoring/prometheus/RUNBOOK.md#diskspacelow"
       - eval_time: 12m
         alertname: DiskSpaceLow
         exp_alerts: []
@@ -88,8 +90,54 @@ tests:
             exp_annotations:
               summary: "Service down on myapp-service:80"
               description: "The target has been unreachable for more than 2 minutes."
+              runbook_url: "https://github.com/nagendrapandiripalli/end-to-end-devops-pipeline/blob/main/5-monitoring/prometheus/RUNBOOK.md#servicedown"
       - eval_time: 4m
         alertname: ServiceDown
+        exp_alerts: []
+
+  - name: ApplicationTargetMissing fires after target disappears
+    interval: 1m
+    input_series:
+      - series: 'up{job="node_exporter",instance="node-exporter:9100"}'
+        values: '1 1 1 1'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ApplicationTargetMissing
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: ApplicationTargetMissing
+        exp_alerts:
+          - exp_labels:
+              job: application
+              severity: critical
+            exp_annotations:
+              summary: "Application scrape target is missing"
+              description: "Prometheus has no up metric for the application job."
+              runbook_url: "https://github.com/nagendrapandiripalli/end-to-end-devops-pipeline/blob/main/5-monitoring/prometheus/RUNBOOK.md#applicationtargetmissing"
+
+  - name: NodeExporterTargetMissing resolves when exporter returns
+    interval: 1m
+    input_series:
+      - series: 'up{job="application",instance="myapp-service:80"}'
+        values: '1 1 1 1'
+      - series: 'up{job="node_exporter",instance="node-exporter:9100"}'
+        values: '_ _ _ 1 1'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: NodeExporterTargetMissing
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: NodeExporterTargetMissing
+        exp_alerts:
+          - exp_labels:
+              job: node_exporter
+              severity: critical
+            exp_annotations:
+              summary: "Node exporter scrape target is missing"
+              description: "Prometheus has no up metric for the node_exporter job."
+              runbook_url: "https://github.com/nagendrapandiripalli/end-to-end-devops-pipeline/blob/main/5-monitoring/prometheus/RUNBOOK.md#nodeexportertargetmissing"
+      - eval_time: 3m
+        alertname: NodeExporterTargetMissing
         exp_alerts: []
 
   - name: HighMemoryUsage threshold pending period and recovery
@@ -116,6 +164,7 @@ tests:
             exp_annotations:
               summary: "High memory usage on node1"
               description: "Memory usage is above 85% for more than 5 minutes."
+              runbook_url: "https://github.com/nagendrapandiripalli/end-to-end-devops-pipeline/blob/main/5-monitoring/prometheus/RUNBOOK.md#highmemoryusage"
       - eval_time: 7m
         alertname: HighMemoryUsage
         exp_alerts: []
