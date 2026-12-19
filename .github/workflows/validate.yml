@@ -71,7 +71,7 @@ jobs:
           docker run --rm \
             -v "$PWD/4-orchestration:/manifests:ro" \
             ghcr.io/yannh/kubeconform:v0.8.0 \
-            -strict -summary /manifests/*.yaml
+            -strict -summary /manifests
 
   prometheus:
     runs-on: ubuntu-latest
