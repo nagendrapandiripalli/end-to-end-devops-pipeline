@@ -73,7 +73,13 @@ class ConfigTests(unittest.TestCase):
         def remove_request(d):
             d["spec"]["template"]["spec"]["containers"][0]["resources"]["requests"].pop("cpu")
         self.change("4-orchestration/deployment.yaml", remove_request)
-        self.assertIn("CPU HPA requires a CPU utilization target and container CPU requests", validate(self.root))
+        self.assertIn("CPU HPA requires a utilization target and matching container requests", validate(self.root))
+
+    def test_hpa_requires_memory_requests(self):
+        def remove_request(d):
+            d["spec"]["template"]["spec"]["containers"][0]["resources"]["requests"].pop("memory")
+        self.change("4-orchestration/deployment.yaml", remove_request)
+        self.assertIn("MEMORY HPA requires a utilization target and matching container requests", validate(self.root))
 
     def test_boolean_budget(self):
         self.change("4-orchestration/pdb.yaml", lambda d: d["spec"].update(minAvailable=True))

@@ -22,12 +22,13 @@ The pod uses the `RuntimeDefault` seccomp profile. The container cannot elevate
 privileges and drops all Linux capabilities; use an image that does not require
 additional capabilities before deploying this baseline.
 
-`hpa.yaml` scales the Deployment from three to ten replicas at a 70% average
-CPU utilization target. It requires the Kubernetes metrics server and container
-CPU requests. Scale-down waits five minutes to reduce churn; tune the bounds and
-target to observed load and cluster capacity. Scale-up allows at most a doubling
-or four additional pods per minute. The minimum stays above the PDB's two-pod
-availability floor so voluntary disruptions retain room to proceed.
+`hpa.yaml` scales the Deployment from three to ten replicas at 70% average CPU
+or 80% average memory utilization. It requires the Kubernetes metrics server
+and matching container requests. Scale-down waits five minutes to reduce churn;
+tune the bounds and targets to observed load and cluster capacity. Scale-up
+allows at most a doubling or four additional pods per minute. The minimum stays
+above the PDB's two-pod availability floor so voluntary disruptions retain room
+to proceed.
 
 The startup probe allows approximately 150 seconds (30 attempts, five seconds
 apart) for initialization. Kubernetes delays readiness and liveness probes until
