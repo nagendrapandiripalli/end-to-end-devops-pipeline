@@ -16,6 +16,11 @@ revision to become healthy. The Jenkins stage still fails after rollback so the
 failure remains visible. If rollback does not complete, inspect pod events and
 logs and restore a known-good image manually.
 
+Before deployment, a Jenkins user must approve the exact image tag within ten
+minutes. A timeout or rejection stops the pipeline before `kubectl` changes the
+deployment. Configure Jenkins submitter restrictions on the job to limit who
+can approve production releases.
+
 Validate in a test environment with a healthy image and then a deliberately
 invalid image. The healthy rollout should succeed; the invalid image should
 trigger rollback and fail the stage after the previous revision is restored.

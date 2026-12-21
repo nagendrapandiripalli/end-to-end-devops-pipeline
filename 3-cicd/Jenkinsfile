@@ -59,6 +59,15 @@ pipeline {
             }
         }
 
+        stage('Approve Deployment') {
+            steps {
+                timeout(time: 10, unit: 'MINUTES') {
+                    input message: "Deploy ${env.REGISTRY}/${env.DOCKER_IMAGE}:${env.DOCKER_TAG} to the configured Kubernetes context?",
+                        ok: 'Deploy'
+                }
+            }
+        }
+
         stage('Deploy') {
             steps {
                 script {
