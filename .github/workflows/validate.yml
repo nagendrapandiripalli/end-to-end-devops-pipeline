@@ -58,6 +58,9 @@ jobs:
       - name: Validate playbook and role syntax without executing tasks
         working-directory: 2-configuration
         run: ansible-playbook -i inventory-ci.ini playbook.yml --syntax-check
+      - name: Test rendered application configuration values
+        working-directory: 2-configuration
+        run: ansible-playbook -i inventory-ci.ini template_test.yml
 
   kubernetes:
     runs-on: ubuntu-latest

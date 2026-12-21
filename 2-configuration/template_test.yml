@@ -1,0 +1,36 @@
+---
+- name: Verify generated application configuration preserves string values
+  hosts: app_servers
+  gather_facts: false
+  vars:
+    test_config_path: /tmp/myapp-config-test.yml
+    app_env: "staging: blue # smoke"
+    app_name: "orders: #1"
+    app_port: 8081
+    log_level: "trace: detailed"
+    db_host: "db.internal:5432"
+    db_name: "sales: eu #1"
+  tasks:
+    - name: Render application configuration
+      block:
+        - name: Render template with YAML-sensitive strings
+          ansible.builtin.template:
+            src: roles/app_deploy/templates/app_config.j2
+            dest: "{{ test_config_path }}"
+            mode: '0600'
+
+        - name: Assert values remain valid YAML scalars
+          ansible.builtin.assert:
+            that:
+              - (lookup('file', test_config_path) | from_yaml).environment == app_env
+              - (lookup('file', test_config_path) | from_yaml).app_name == app_name
+              - (lookup('file', test_config_path) | from_yaml).port == app_port
+              - (lookup('file', test_config_path) | from_yaml).log_level == log_level
+              - (lookup('file', test_config_path) | from_yaml).database.host == db_host
+              - (lookup('file', test_config_path) | from_yaml).database.name == db_name
+
+      always:
+        - name: Remove rendered test configuration
+          ansible.builtin.file:
+            path: "{{ test_config_path }}"
+            state: absent
