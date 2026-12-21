@@ -20,6 +20,10 @@ example includes a gateway endpoint for private S3 access, which does not incur
 the hourly endpoint charges associated with interface endpoints. The S3 endpoint
 does not provide general internet access. NAT gateways are not created by default.
 
+After applying, `terraform output` lists the VPC, subnet, internet gateway, and
+route-table IDs. Both public and private route-table IDs are exposed so a
+downstream module or operator can reference the intended subnet routing tier.
+
 Run tests with: python -m unittest discover -s tests -v
 The existing GitHub Actions job discovers these tests automatically.
 

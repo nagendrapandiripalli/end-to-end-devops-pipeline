@@ -13,6 +13,11 @@ output "private_subnet_ids" {
   value       = aws_subnet.private[*].id
 }
 
+output "public_route_table_id" {
+  description = "ID of the route table associated with public subnets"
+  value       = aws_route_table.public.id
+}
+
 output "private_route_table_id" {
   description = "Route table associated with private subnets"
   value       = aws_route_table.private.id
