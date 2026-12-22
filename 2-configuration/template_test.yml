@@ -9,6 +9,7 @@
     app_port: 8081
     log_level: "trace: detailed"
     db_host: "db.internal:5432"
+    db_port: 5432
     db_name: "sales: eu #1"
   tasks:
     - name: Render application configuration
