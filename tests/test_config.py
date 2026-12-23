@@ -125,6 +125,10 @@ class ConfigTests(unittest.TestCase):
         self.change("4-orchestration/deployment.yaml", lambda d: d["spec"]["template"]["spec"]["containers"][0]["securityContext"]["capabilities"].update(drop=[]))
         self.assertIn("Container must drop all Linux capabilities", validate(self.root))
 
+    def test_automatic_service_account_token_mounting_is_disabled(self):
+        self.change("4-orchestration/deployment.yaml", lambda d: d["spec"]["template"]["spec"].update(automountServiceAccountToken=True))
+        self.assertIn("Deployment must disable automatic service account token mounting", validate(self.root))
+
     def test_invalid_rollout_settings(self):
         cases = [
             ("minReadySeconds", -1),

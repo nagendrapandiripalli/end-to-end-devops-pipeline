@@ -32,6 +32,8 @@ def validate(root):
                 d["progressDeadlineSeconds"] <= d["minReadySeconds"]):
             errors.append("Deployment progressDeadlineSeconds must exceed minReadySeconds")
         pod_spec = d["template"]["spec"]
+        if pod_spec.get("automountServiceAccountToken") is not False:
+            errors.append("Deployment must disable automatic service account token mounting")
         seccomp = pod_spec.get("securityContext", {}).get("seccompProfile", {}).get("type")
         if seccomp != "RuntimeDefault":
             errors.append("Pod seccomp profile must use RuntimeDefault")

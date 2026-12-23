@@ -23,6 +23,9 @@ the standard `topology.kubernetes.io/zone` label.
 The pod uses the `RuntimeDefault` seccomp profile. The container cannot elevate
 privileges and drops all Linux capabilities; use an image that does not require
 additional capabilities before deploying this baseline.
+Automatic service-account token mounting is disabled because this sample
+application does not call the Kubernetes API. Enable a dedicated service account
+only if the workload needs API access, and grant it only the required RBAC.
 
 `hpa.yaml` scales the Deployment from three to ten replicas at 70% average CPU
 or 80% average memory utilization. It requires the Kubernetes metrics server
