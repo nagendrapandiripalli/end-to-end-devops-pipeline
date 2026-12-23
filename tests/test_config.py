@@ -129,6 +129,16 @@ class ConfigTests(unittest.TestCase):
         self.change("4-orchestration/deployment.yaml", lambda d: d["spec"]["template"]["spec"].update(automountServiceAccountToken=True))
         self.assertIn("Deployment must disable automatic service account token mounting", validate(self.root))
 
+    def test_pod_runs_as_non_root(self):
+        self.change("4-orchestration/deployment.yaml", lambda d: d["spec"]["template"]["spec"]["securityContext"].update(runAsNonRoot=False))
+        self.assertIn("Pod must run as a non-root user", validate(self.root))
+
+    def test_pod_user_and_group_ids_must_be_non_root(self):
+        for field in ["runAsUser", "runAsGroup"]:
+            with self.subTest(field=field):
+                self.change("4-orchestration/deployment.yaml", lambda d: d["spec"]["template"]["spec"]["securityContext"].update({field: 0}))
+                self.assertIn(f"Pod {field} must be a positive non-root integer", validate(self.root))
+
     def test_invalid_rollout_settings(self):
         cases = [
             ("minReadySeconds", -1),

@@ -23,6 +23,8 @@ the standard `topology.kubernetes.io/zone` label.
 The pod uses the `RuntimeDefault` seccomp profile. The container cannot elevate
 privileges and drops all Linux capabilities; use an image that does not require
 additional capabilities before deploying this baseline.
+The pod also runs as UID/GID 10001. Ensure the image can read its application
+files and write only to explicitly mounted writable paths as that user.
 Automatic service-account token mounting is disabled because this sample
 application does not call the Kubernetes API. Enable a dedicated service account
 only if the workload needs API access, and grant it only the required RBAC.

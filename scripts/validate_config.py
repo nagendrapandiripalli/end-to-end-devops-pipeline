@@ -34,6 +34,13 @@ def validate(root):
         pod_spec = d["template"]["spec"]
         if pod_spec.get("automountServiceAccountToken") is not False:
             errors.append("Deployment must disable automatic service account token mounting")
+        pod_security = pod_spec.get("securityContext", {})
+        if pod_security.get("runAsNonRoot") is not True:
+            errors.append("Pod must run as a non-root user")
+        for field in ["runAsUser", "runAsGroup"]:
+            value = pod_security.get(field)
+            if type(value) is not int or value <= 0:
+                errors.append(f"Pod {field} must be a positive non-root integer")
         seccomp = pod_spec.get("securityContext", {}).get("seccompProfile", {}).get("type")
         if seccomp != "RuntimeDefault":
             errors.append("Pod seccomp profile must use RuntimeDefault")
