@@ -73,13 +73,33 @@ class ConfigTests(unittest.TestCase):
         def remove_request(d):
             d["spec"]["template"]["spec"]["containers"][0]["resources"]["requests"].pop("cpu")
         self.change("4-orchestration/deployment.yaml", remove_request)
-        self.assertIn("CPU HPA requires a utilization target and matching container requests", validate(self.root))
+        self.assertIn("CPU HPA requires a utilization target and requests on every container", validate(self.root))
 
     def test_hpa_requires_memory_requests(self):
         def remove_request(d):
             d["spec"]["template"]["spec"]["containers"][0]["resources"]["requests"].pop("memory")
         self.change("4-orchestration/deployment.yaml", remove_request)
-        self.assertIn("MEMORY HPA requires a utilization target and matching container requests", validate(self.root))
+        self.assertIn("MEMORY HPA requires a utilization target and requests on every container", validate(self.root))
+
+    def test_hpa_requires_cpu_request_on_every_container(self):
+        def add_sidecar(d):
+            d["spec"]["template"]["spec"]["containers"].append({
+                "name": "metrics-sidecar",
+                "image": "example/metrics:1.0.0",
+                "resources": {"requests": {"memory": "64Mi"}},
+            })
+        self.change("4-orchestration/deployment.yaml", add_sidecar)
+        self.assertIn("CPU HPA requires a utilization target and requests on every container", validate(self.root))
+
+    def test_hpa_requires_memory_request_on_every_container(self):
+        def add_sidecar(d):
+            d["spec"]["template"]["spec"]["containers"].append({
+                "name": "metrics-sidecar",
+                "image": "example/metrics:1.0.0",
+                "resources": {"requests": {"cpu": "50m"}},
+            })
+        self.change("4-orchestration/deployment.yaml", add_sidecar)
+        self.assertIn("MEMORY HPA requires a utilization target and requests on every container", validate(self.root))
 
     def test_boolean_budget(self):
         self.change("4-orchestration/pdb.yaml", lambda d: d["spec"].update(minAvailable=True))

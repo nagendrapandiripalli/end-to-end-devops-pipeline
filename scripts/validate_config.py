@@ -106,11 +106,16 @@ def validate(root):
             errors.append("HPA replica bounds must be positive integers with maxReplicas >= minReplicas")
         elif type(pdb.get("minAvailable")) is int and minimum <= pdb["minAvailable"]:
             errors.append("HPA minReplicas must exceed PDB minAvailable")
-        requests = [container.get("resources", {}).get("requests", {}) for container in pod_spec["containers"]]
+        containers = pod_spec["containers"]
         for resource in ["cpu", "memory"]:
             targets = [metric.get("resource", {}).get("target", {}) for metric in hpa.get("metrics", []) if metric.get("type") == "Resource" and metric.get("resource", {}).get("name") == resource]
-            if not targets or not any(resource in request for request in requests):
-                errors.append(f"{resource.upper()} HPA requires a utilization target and matching container requests")
+            missing_requests = [
+                container.get("name", "<unnamed>")
+                for container in containers
+                if resource not in container.get("resources", {}).get("requests", {})
+            ]
+            if not targets or missing_requests:
+                errors.append(f"{resource.upper()} HPA requires a utilization target and requests on every container")
             elif any(target.get("type") != "Utilization" or type(target.get("averageUtilization")) is not int or not 1 <= target["averageUtilization"] <= 100 for target in targets):
                 errors.append(f"HPA {resource} averageUtilization must be an integer from 1 to 100")
         config_path = root / "5-monitoring/prometheus/prometheus.yml"

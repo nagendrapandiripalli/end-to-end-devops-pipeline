@@ -24,7 +24,8 @@ additional capabilities before deploying this baseline.
 
 `hpa.yaml` scales the Deployment from three to ten replicas at 70% average CPU
 or 80% average memory utilization. It requires the Kubernetes metrics server
-and matching container requests. Scale-down waits five minutes to reduce churn;
+and a matching request for every application container. Scale-down waits five
+minutes to reduce churn;
 tune the bounds and targets to observed load and cluster capacity. Scale-up
 allows at most a doubling or four additional pods per minute. The minimum stays
 above the PDB's two-pod availability floor so voluntary disruptions retain room
