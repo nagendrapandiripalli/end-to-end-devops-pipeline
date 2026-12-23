@@ -72,9 +72,12 @@ Run the same pinned schema validator locally from the repository root:
 ```sh
 docker run --rm \
   -v "$PWD/4-orchestration:/manifests:ro" \
-  ghcr.io/yannh/kubeconform:v0.8.0 \
+  ghcr.io/yannh/kubeconform@sha256:faffaf43f95aa6425306e1ab8d6fcad72acb9049158f38e574c085ea1ec0f64e \
   -strict -summary /manifests/*.yaml
 ```
+
+The validator image is pinned to the published digest for kubeconform v0.8.0
+so repeated runs use the same image contents.
 
 Schema validation catches unsupported fields and types but cannot check cluster
 admission policies, installed ingress controllers, or runtime dependencies.
