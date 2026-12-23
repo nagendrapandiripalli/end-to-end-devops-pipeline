@@ -149,6 +149,10 @@ class ConfigTests(unittest.TestCase):
         self.change("4-orchestration/deployment.yaml", lambda d: d["spec"]["template"]["spec"]["topologySpreadConstraints"][0].update(maxSkew=0))
         self.assertIn("Topology spread maxSkew must be a positive integer", validate(self.root))
 
+    def test_zone_topology_spread_required(self):
+        self.change("4-orchestration/deployment.yaml", lambda d: d["spec"]["template"]["spec"].update(topologySpreadConstraints=[d["spec"]["template"]["spec"]["topologySpreadConstraints"][0]]))
+        self.assertIn("Deployment must spread pods across topology.kubernetes.io/zone", validate(self.root))
+
     def test_invalid_numeric_ports(self):
         # Keep references consistent: relational equality alone must not pass
         # invalid ports, including Python's True == 1 and 8080.0 == 8080.

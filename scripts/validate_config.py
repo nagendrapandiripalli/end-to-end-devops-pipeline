@@ -38,16 +38,22 @@ def validate(root):
         spread_constraints = pod_spec.get("topologySpreadConstraints", [])
         if not spread_constraints:
             errors.append("Deployment must define pod topology spread constraints")
+        topology_keys = set()
         for constraint in spread_constraints:
             if type(constraint.get("maxSkew")) is not int or constraint["maxSkew"] < 1:
                 errors.append("Topology spread maxSkew must be a positive integer")
             if not isinstance(constraint.get("topologyKey"), str) or not constraint["topologyKey"].strip():
                 errors.append("Topology spread topologyKey must be non-empty")
+            else:
+                topology_keys.add(constraint["topologyKey"])
             if constraint.get("whenUnsatisfiable") not in {"DoNotSchedule", "ScheduleAnyway"}:
                 errors.append("Topology spread whenUnsatisfiable is invalid")
             selector = constraint.get("labelSelector", {}).get("matchLabels", {})
             if not selector or any(labels.get(k) != v for k, v in selector.items()):
                 errors.append("Topology spread selector does not match pod labels")
+        for topology_key in ["kubernetes.io/hostname", "topology.kubernetes.io/zone"]:
+            if topology_key not in topology_keys:
+                errors.append(f"Deployment must spread pods across {topology_key}")
         for container in pod_spec["containers"]:
             security = container.get("securityContext", {})
             if security.get("allowPrivilegeEscalation") is not False:

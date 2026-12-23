@@ -14,9 +14,11 @@ it as available, fails a stalled rollout after 300 seconds, and retains five
 old ReplicaSets for rollback inspection. Tune these values to the application's
 startup and rollout behavior.
 
-Pods use a hostname topology spread constraint with `ScheduleAnyway`. Kubernetes
-tries to distribute replicas across nodes while allowing a rollout to proceed
-when the cluster has too few eligible nodes to meet the ideal spread.
+Pods use hostname and zone topology spread constraints with `ScheduleAnyway`.
+Kubernetes tries to distribute replicas across nodes and availability zones
+while allowing a rollout to proceed when the cluster has too few eligible
+domains to meet the ideal spread. The zone constraint depends on nodes carrying
+the standard `topology.kubernetes.io/zone` label.
 
 The pod uses the `RuntimeDefault` seccomp profile. The container cannot elevate
 privileges and drops all Linux capabilities; use an image that does not require
