@@ -1,8 +1,27 @@
 """Offline consistency checks for this repository's example configuration."""
 import json
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
+import re
 import sys
 import yaml
+
+_QUANTITY = re.compile(
+    r"(?P<number>(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+))"
+    r"(?:[eE][+-]?[0-9]+|[numkMGTPE]|[KMGTPE]i)?"
+)
+
+def positive_quantity(value):
+    """Check a positive Kubernetes resource quantity used by this example."""
+    if type(value) not in (str, int, float):
+        return False
+    match = _QUANTITY.fullmatch(str(value))
+    if not match:
+        return False
+    try:
+        return Decimal(match.group("number")) > 0
+    except InvalidOperation:
+        return False
 
 def validate(root):
     root = Path(root)
@@ -133,6 +152,10 @@ def validate(root):
                 errors.append(f"{resource.upper()} HPA requires a utilization target and requests on every container")
             elif any(target.get("type") != "Utilization" or type(target.get("averageUtilization")) is not int or not 1 <= target["averageUtilization"] <= 100 for target in targets):
                 errors.append(f"HPA {resource} averageUtilization must be an integer from 1 to 100")
+            for container in containers:
+                requests = container.get("resources", {}).get("requests", {})
+                if resource in requests and not positive_quantity(requests[resource]):
+                    errors.append(f"Container {container.get('name', '<unnamed>')} {resource} request must be a positive quantity")
         config_path = root / "5-monitoring/prometheus/prometheus.yml"
         config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
         for pattern in config.get("rule_files", []):

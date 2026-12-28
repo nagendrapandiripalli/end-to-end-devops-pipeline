@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from validate_config import validate
+from validate_config import positive_quantity, validate
 
 class ConfigTests(unittest.TestCase):
     def setUp(self):
@@ -80,6 +80,20 @@ class ConfigTests(unittest.TestCase):
             d["spec"]["template"]["spec"]["containers"][0]["resources"]["requests"].pop("memory")
         self.change("4-orchestration/deployment.yaml", remove_request)
         self.assertIn("MEMORY HPA requires a utilization target and requests on every container", validate(self.root))
+
+    def test_resource_quantity_values(self):
+        for value in ["250m", "256Mi", "1.5Gi", "1e3", "1", 2]:
+            with self.subTest(value=value):
+                self.assertTrue(positive_quantity(value))
+        for value in [None, True, "", "0", "0m", "-1", "bad", "1foo"]:
+            with self.subTest(value=value):
+                self.assertFalse(positive_quantity(value))
+
+    def test_hpa_rejects_zero_and_invalid_requests(self):
+        for resource, value in [("cpu", "0m"), ("memory", None)]:
+            with self.subTest(resource=resource):
+                self.change("4-orchestration/deployment.yaml", lambda d: d["spec"]["template"]["spec"]["containers"][0]["resources"]["requests"].update({resource: value}))
+                self.assertIn(f"Container myapp {resource} request must be a positive quantity", validate(self.root))
 
     def test_hpa_requires_cpu_request_on_every_container(self):
         def add_sidecar(d):
