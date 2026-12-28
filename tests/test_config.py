@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from validate_config import positive_quantity, validate
+from validate_config import positive_quantity, validate, validate_dashboard
 
 class ConfigTests(unittest.TestCase):
     def setUp(self):
@@ -44,6 +44,16 @@ class ConfigTests(unittest.TestCase):
     def test_invalid_dashboard(self):
         (self.root/"5-monitoring/grafana/dashboard.json").write_text("broken")
         self.assertTrue(any("Invalid configuration" in e for e in validate(self.root)))
+
+    def test_dashboard_panel_queries(self):
+        self.assertEqual(validate_dashboard({"panels": [{"title": "CPU", "type": "graph", "targets": [{"expr": "up"}]}]}), [])
+        self.assertIn("Grafana dashboard must contain panels", validate_dashboard({"panels": []}))
+        self.assertIn("Grafana panel 1 query target must have an expression",
+                      validate_dashboard({"panels": [{"title": "CPU", "type": "graph", "targets": [{"expr": " "}]}]}))
+
+    def test_dashboard_rejects_empty_panel_targets(self):
+        self.assertIn("Grafana panel 1 must contain query targets",
+                      validate_dashboard({"panels": [{"title": "CPU", "type": "graph", "targets": []}]}))
 
     def test_bad_ingress(self):
         self.change("4-orchestration/ingress.yaml", lambda d: d["spec"]["rules"][0]["http"]["paths"][0]["backend"]["service"].update(name="wrong"))

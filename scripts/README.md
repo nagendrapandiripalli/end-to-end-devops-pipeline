@@ -53,3 +53,7 @@ verify exporter reachability or Alertmanager notification delivery.
 HighMemoryUsage tests cover the strict 85% boundary, the five-minute pending
 period, warning labels and annotations, and recovery below the threshold.
 Synthetic data checks rule behavior without allocating real memory or cloud resources.
+
+The checker also requires positive CPU and memory requests on each container
+used by the HPA. Grafana panels must have titles, types and nonempty query
+expressions. These checks work without a live cluster or Grafana instance.

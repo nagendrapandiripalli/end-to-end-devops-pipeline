@@ -23,6 +23,31 @@ def positive_quantity(value):
     except InvalidOperation:
         return False
 
+def validate_dashboard(dashboard):
+    """Check the panel structure used by the example Grafana dashboard."""
+    if not isinstance(dashboard, dict):
+        return ["Grafana dashboard must be an object"]
+    panels = dashboard.get("panels")
+    if not isinstance(panels, list) or not panels:
+        return ["Grafana dashboard must contain panels"]
+    errors = []
+    for index, panel in enumerate(panels):
+        label = f"Grafana panel {index + 1}"
+        if not isinstance(panel, dict):
+            errors.append(f"{label} must be an object")
+            continue
+        for field in ("title", "type"):
+            if not isinstance(panel.get(field), str) or not panel[field].strip():
+                errors.append(f"{label} must have a {field}")
+        targets = panel.get("targets")
+        if not isinstance(targets, list) or not targets:
+            errors.append(f"{label} must contain query targets")
+            continue
+        for target in targets:
+            if not isinstance(target, dict) or not isinstance(target.get("expr"), str) or not target["expr"].strip():
+                errors.append(f"{label} query target must have an expression")
+    return errors
+
 def validate(root):
     root = Path(root)
     errors = []
@@ -166,7 +191,8 @@ def validate(root):
                 rules = yaml.safe_load(match.read_text(encoding="utf-8"))
                 if not isinstance(rules.get("groups"), list):
                     errors.append(f"Rule file has no groups: {match.name}")
-        json.loads((root / "5-monitoring/grafana/dashboard.json").read_text(encoding="utf-8"))
+        dashboard = json.loads((root / "5-monitoring/grafana/dashboard.json").read_text(encoding="utf-8"))
+        errors.extend(validate_dashboard(dashboard))
     except (OSError, ValueError, KeyError, TypeError, AttributeError, yaml.YAMLError) as exc:
         errors.append(f"Invalid configuration: {exc}")
     return errors
