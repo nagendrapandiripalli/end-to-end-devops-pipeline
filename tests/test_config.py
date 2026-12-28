@@ -179,6 +179,20 @@ class ConfigTests(unittest.TestCase):
         self.change("4-orchestration/deployment.yaml", lambda d: d["spec"].update(minReadySeconds=300, progressDeadlineSeconds=300))
         self.assertIn("Deployment progressDeadlineSeconds must exceed minReadySeconds", validate(self.root))
 
+    def test_rollout_requires_nonzero_update_capacity(self):
+        self.change("4-orchestration/deployment.yaml", lambda d: d["spec"]["strategy"]["rollingUpdate"].update(maxSurge="0%", maxUnavailable=0))
+        self.assertIn("RollingUpdate maxSurge and maxUnavailable cannot both be zero", validate(self.root))
+
+    def test_rollout_rejects_invalid_limits(self):
+        for value in [True, -1, "bad", "101%"]:
+            with self.subTest(value=value):
+                self.change("4-orchestration/deployment.yaml", lambda d: d["spec"]["strategy"]["rollingUpdate"].update(maxUnavailable=value))
+                self.assertTrue(any("RollingUpdate" in error for error in validate(self.root)))
+
+    def test_rollout_allows_large_surge_percentage(self):
+        self.change("4-orchestration/deployment.yaml", lambda d: d["spec"]["strategy"]["rollingUpdate"].update(maxSurge="200%"))
+        self.assertEqual(validate(self.root), [])
+
     def test_bad_topology_spread_selector(self):
         self.change("4-orchestration/deployment.yaml", lambda d: d["spec"]["template"]["spec"]["topologySpreadConstraints"][0]["labelSelector"]["matchLabels"].update(app="wrong"))
         self.assertIn("Topology spread selector does not match pod labels", validate(self.root))

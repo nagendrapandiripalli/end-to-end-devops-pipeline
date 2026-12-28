@@ -48,6 +48,14 @@ def validate_dashboard(dashboard):
                 errors.append(f"{label} query target must have an expression")
     return errors
 
+def rolling_update_value(value):
+    """Return the numeric part of a Kubernetes rollout count or percentage."""
+    if type(value) is int and value >= 0:
+        return value
+    if isinstance(value, str) and re.fullmatch(r"[0-9]+%", value):
+        return int(value[:-1])
+    return None
+
 def validate(root):
     root = Path(root)
     errors = []
@@ -75,6 +83,19 @@ def validate(root):
                 type(d.get("progressDeadlineSeconds")) is int and
                 d["progressDeadlineSeconds"] <= d["minReadySeconds"]):
             errors.append("Deployment progressDeadlineSeconds must exceed minReadySeconds")
+        strategy = d.get("strategy", {})
+        if strategy.get("type") != "RollingUpdate":
+            errors.append("Deployment must use the example RollingUpdate strategy")
+        else:
+            update = strategy.get("rollingUpdate", {})
+            surge = rolling_update_value(update.get("maxSurge"))
+            unavailable = rolling_update_value(update.get("maxUnavailable"))
+            if surge is None or unavailable is None:
+                errors.append("RollingUpdate limits must be nonnegative counts or percentages")
+            elif isinstance(update.get("maxUnavailable"), str) and unavailable > 100:
+                errors.append("RollingUpdate maxUnavailable percentage must not exceed 100")
+            elif surge == 0 and unavailable == 0:
+                errors.append("RollingUpdate maxSurge and maxUnavailable cannot both be zero")
         pod_spec = d["template"]["spec"]
         if pod_spec.get("automountServiceAccountToken") is not False:
             errors.append("Deployment must disable automatic service account token mounting")
