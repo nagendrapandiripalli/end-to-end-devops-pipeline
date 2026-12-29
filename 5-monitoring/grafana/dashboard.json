@@ -16,8 +16,8 @@
       "type": "graph",
       "targets": [
         {
-          "expr": "(node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100",
-          "legendFormat": "{{instance}}"
+          "expr": "((node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100) and (node_memory_MemTotal_bytes > 0)",
+          "legendFormat": "{{job}} / {{instance}}"
         }
       ]
     },
@@ -27,17 +27,17 @@
       "targets": [
         {
           "expr": "(100 - ((node_filesystem_avail_bytes{mountpoint=\"/\",fstype!~\"tmpfs|overlay|squashfs\"} / node_filesystem_size_bytes{mountpoint=\"/\",fstype!~\"tmpfs|overlay|squashfs\"}) * 100)) and (node_filesystem_size_bytes{mountpoint=\"/\",fstype!~\"tmpfs|overlay|squashfs\"} > 0)",
-          "legendFormat": "{{instance}}"
+          "legendFormat": "{{job}} / {{instance}}"
         }
       ]
     },
     {
-      "title": "Service Uptime",
+      "title": "Scrape Target Availability",
       "type": "stat",
       "targets": [
         {
           "expr": "up",
-          "legendFormat": "{{instance}}"
+          "legendFormat": "{{job}} / {{instance}}"
         }
       ]
     }
