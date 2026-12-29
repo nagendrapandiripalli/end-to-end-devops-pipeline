@@ -16,6 +16,7 @@ tests:
         exp_alerts:
           - exp_labels:
               instance: node1
+              job: node_exporter
               severity: warning
             exp_annotations:
               summary: "High CPU usage on node1"
@@ -24,6 +25,26 @@ tests:
       - eval_time: 7m
         alertname: HighCPUUsage
         exp_alerts: []
+
+  - name: HighCPUUsage keeps scrape jobs separate for the same instance
+    interval: 1m
+    input_series:
+      - series: 'node_cpu_seconds_total{instance="node1",job="busy",cpu="0",mode="idle"}'
+        values: '0 8 16 24 32 40 48'
+      - series: 'node_cpu_seconds_total{instance="node1",job="healthy",cpu="0",mode="idle"}'
+        values: '0 60 120 180 240 300 360'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: HighCPUUsage
+        exp_alerts:
+          - exp_labels:
+              instance: node1
+              job: busy
+              severity: warning
+            exp_annotations:
+              summary: "High CPU usage on node1"
+              description: "CPU usage is above 85% for more than 5 minutes."
+              runbook_url: "https://github.com/nagendrapandiripalli/end-to-end-devops-pipeline/blob/main/5-monitoring/prometheus/RUNBOOK.md#highcpuusage"
 
   - name: DiskSpaceLow waits ten minutes and clears after recovery
     interval: 1m
