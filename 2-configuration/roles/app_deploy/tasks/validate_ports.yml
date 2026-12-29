@@ -1,0 +1,7 @@
+---
+- name: Validate application and database ports
+  ansible.builtin.assert:
+    that:
+      - app_port is integer and 1 <= app_port <= 65535
+      - db_port is integer and 1 <= db_port <= 65535
+    fail_msg: app_port and db_port must be integers between 1 and 65535.

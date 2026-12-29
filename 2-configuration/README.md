@@ -52,3 +52,7 @@ This catches Ansible syntax and module-resolution errors, but does not verify
 service availability, template output or runtime idempotency. Those still
 require a disposable target environment. Upgrade the pinned checker version
 deliberately and verify syntax again when upgrading deployment Ansible.
+
+The role validates app_port and db_port as integers in the range 1-65535
+before installing packages or rendering configuration. The template test
+also verifies that an out-of-range port is rejected.

@@ -12,6 +12,25 @@
     db_port: 5432
     db_name: "sales: eu #1"
   tasks:
+    - name: Validate test configuration ports
+      ansible.builtin.import_tasks: roles/app_deploy/tasks/validate_ports.yml
+
+    - name: Verify invalid ports are rejected
+      block:
+        - name: Attempt validation with an out-of-range port
+          ansible.builtin.include_tasks: roles/app_deploy/tasks/validate_ports.yml
+          vars:
+            app_port: 65536
+      rescue:
+        - name: Record expected validation failure
+          ansible.builtin.set_fact:
+            invalid_port_rejected: true
+
+    - name: Confirm the invalid port was rejected
+      ansible.builtin.assert:
+        that:
+          - invalid_port_rejected | default(false) | bool
+
     - name: Render application configuration
       block:
         - name: Render template with YAML-sensitive strings

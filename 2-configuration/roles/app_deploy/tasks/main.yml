@@ -1,4 +1,7 @@
 ---
+- name: Validate application configuration ports
+  ansible.builtin.import_tasks: validate_ports.yml
+
 - name: Update apt cache
   ansible.builtin.apt:
     update_cache: true
