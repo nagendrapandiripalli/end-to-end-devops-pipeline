@@ -56,6 +56,19 @@ def rolling_update_value(value):
         return int(value[:-1])
     return None
 
+def validate_probe_timing(name, probe):
+    """Check timing fields for the sample Kubernetes HTTP probes."""
+    errors = []
+    for field, minimum in (
+        ("initialDelaySeconds", 0), ("periodSeconds", 1),
+        ("timeoutSeconds", 1), ("failureThreshold", 1), ("successThreshold", 1),
+    ):
+        if field in probe and (type(probe[field]) is not int or probe[field] < minimum):
+            errors.append(f"{name} {field} must be an integer >= {minimum}")
+    if name in ("startupProbe", "livenessProbe") and probe.get("successThreshold", 1) != 1:
+        errors.append(f"{name} successThreshold must be 1")
+    return errors
+
 def validate_scaling_behavior(behavior):
     """Validate the explicit scaling policies used by the sample HPA."""
     errors = []
@@ -177,6 +190,7 @@ def validate(root):
                 if not probe or "httpGet" not in probe:
                     errors.append(f"{name} must define an HTTP health check")
                     continue
+                errors.extend(validate_probe_timing(name, probe))
                 port = probe["httpGet"]["port"]
                 check_port(port, f"{name} port")
                 if port not in container_ports:
