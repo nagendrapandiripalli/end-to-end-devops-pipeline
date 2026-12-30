@@ -56,6 +56,38 @@ def rolling_update_value(value):
         return int(value[:-1])
     return None
 
+def validate_scrape_jobs(config):
+    """Check the example scrape jobs referenced by the availability alerts."""
+    jobs = config.get("scrape_configs") if isinstance(config, dict) else None
+    if not isinstance(jobs, list) or not jobs:
+        return ["Prometheus must define scrape jobs"]
+    errors, names = [], set()
+    for job in jobs:
+        if not isinstance(job, dict):
+            errors.append("Prometheus scrape job must be an object")
+            continue
+        name = job.get("job_name")
+        if not isinstance(name, str) or not name.strip():
+            errors.append("Prometheus scrape job must have a name")
+            continue
+        if name in names:
+            errors.append(f"Duplicate Prometheus scrape job: {name}")
+        names.add(name)
+        static = job.get("static_configs", [])
+        if not isinstance(static, list):
+            errors.append(f"Prometheus job {name} static_configs must be a list")
+            continue
+        for group in static:
+            targets = group.get("targets") if isinstance(group, dict) else None
+            if not isinstance(targets, list) or not targets or any(
+                not isinstance(target, str) or not target.strip() for target in targets
+            ):
+                errors.append(f"Prometheus job {name} must have nonempty static targets")
+    for required in ("application", "node_exporter"):
+        if required not in names:
+            errors.append(f"Prometheus example job missing: {required}")
+    return errors
+
 def validate_probe_timing(name, probe):
     """Check timing fields for the sample Kubernetes HTTP probes."""
     errors = []
@@ -249,6 +281,7 @@ def validate(root):
                     errors.append(f"Container {container.get('name', '<unnamed>')} {resource} request must be a positive quantity")
         config_path = root / "5-monitoring/prometheus/prometheus.yml"
         config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+        errors.extend(validate_scrape_jobs(config))
         for pattern in config.get("rule_files", []):
             matches = list(config_path.parent.glob(pattern))
             if not matches:
