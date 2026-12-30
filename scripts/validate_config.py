@@ -56,6 +56,36 @@ def rolling_update_value(value):
         return int(value[:-1])
     return None
 
+def validate_scaling_behavior(behavior):
+    """Validate the explicit scaling policies used by the sample HPA."""
+    errors = []
+    if not isinstance(behavior, dict):
+        return ["HPA behavior must be an object"]
+    for direction in ("scaleUp", "scaleDown"):
+        config = behavior.get(direction)
+        if not isinstance(config, dict):
+            errors.append(f"HPA {direction} behavior must be an object")
+            continue
+        window = config.get("stabilizationWindowSeconds")
+        if type(window) is not int or not 0 <= window <= 3600:
+            errors.append(f"HPA {direction} stabilization window must be an integer from 0 to 3600")
+        if config.get("selectPolicy", "Max") not in ("Max", "Min", "Disabled"):
+            errors.append(f"HPA {direction} selectPolicy is invalid")
+        policies = config.get("policies")
+        if not isinstance(policies, list) or not policies:
+            errors.append(f"HPA {direction} must define scaling policies")
+            continue
+        for policy in policies:
+            if not isinstance(policy, dict) or policy.get("type") not in ("Pods", "Percent"):
+                errors.append(f"HPA {direction} policy type must be Pods or Percent")
+                continue
+            value, period = policy.get("value"), policy.get("periodSeconds")
+            if type(value) is not int or value < 1:
+                errors.append(f"HPA {direction} policy value must be a positive integer")
+            if type(period) is not int or not 1 <= period <= 1800:
+                errors.append(f"HPA {direction} policy period must be an integer from 1 to 1800")
+    return errors
+
 def validate(root):
     root = Path(root)
     errors = []
@@ -179,6 +209,7 @@ def validate(root):
         if type(d["replicas"]) is not int or type(pdb["minAvailable"]) is not int or not 0 < pdb["minAvailable"] < d["replicas"]:
             errors.append("PDB must leave room for a voluntary disruption")
         scale_target = hpa["scaleTargetRef"]
+        errors.extend(validate_scaling_behavior(hpa.get("behavior")))
         if scale_target.get("apiVersion") != "apps/v1" or scale_target.get("kind") != "Deployment" or scale_target.get("name") != "myapp-deployment":
             errors.append("HPA must target the sample Deployment")
         minimum, maximum = hpa.get("minReplicas"), hpa.get("maxReplicas")
